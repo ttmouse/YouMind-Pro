@@ -6,74 +6,325 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YouMind 增强插件安装指南</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
     <style>
+        * {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Lora', serif;
+            font-weight: 700;
+        }
+
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --accent: #3b82f6;
+            --accent-light: #60a5fa;
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+            min-height: 100vh;
+        }
+
+        .gradient-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        .card-elevated {
+            background: white;
+            border: 1px solid rgba(14, 165, 233, 0.1);
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-elevated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(14, 165, 233, 0.12);
+            border-color: rgba(14, 165, 233, 0.2);
+        }
+
+        .step-badge {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            box-shadow: 0 8px 32px rgba(14, 165, 233, 0.3);
+            font-size: 24px;
+            font-weight: 800;
         }
 
         .code-block {
-            background-color: #1e293b;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: #e2e8f0;
-            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-family: 'JetBrains Mono', 'Monaco', monospace;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+
+        .code-scroll {
+            scrollbar-color: rgba(14, 165, 233, 0.5) transparent;
+            scrollbar-width: thin;
+        }
+
+        .code-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        .code-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb {
+            background: rgba(14, 165, 233, 0.4);
+            border-radius: 4px;
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(14, 165, 233, 0.6);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .browser-btn {
+            background: white;
+            border: 2px solid rgba(14, 165, 233, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .browser-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .browser-btn:hover {
+            border-color: rgba(14, 165, 233, 0.4);
+            background: rgba(14, 165, 233, 0.02);
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.1);
+        }
+
+        .browser-btn:hover::before {
+            opacity: 1;
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, #fef3c7 0%, #fef08a 100%);
+            border: 1px solid rgba(217, 119, 6, 0.3);
+            color: #78350f;
+        }
+
+        .alert-warning strong {
+            color: #b45309;
+        }
+
+        .success-box {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.05) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border: 2px solid rgba(14, 165, 233, 0.2);
+            border-radius: 16px;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            position: relative;
+            padding-left: 32px;
+            margin-bottom: 8px;
+        }
+
+        .feature-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-icon {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .divider-gradient {
+            background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.3), transparent);
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
         }
     </style>
 </head>
 
-<body class="bg-gray-50 min-h-screen">
+<body>
 
     <!-- Hero Section -->
-    <div class="bg-white border-b border-gray-200">
-        <div class="max-w-4xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-6">
-                <div class="h-16 w-16 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m5 12 7-7 7 7" />
-                        <path d="M12 19V5" />
-                    </svg>
+    <div class="relative overflow-hidden border-b border-sky-200/50">
+        <div class="absolute inset-0 opacity-40">
+            <div class="absolute top-20 left-10 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl">
+            </div>
+            <div class="absolute top-40 right-10 w-72 h-72 bg-cyan-200 rounded-full mix-blend-multiply filter blur-3xl">
+            </div>
+        </div>
+
+        <div class="relative max-w-5xl mx-auto px-4 py-10 sm:px-6 lg:px-8">
+            <div class="text-center mb-6 fade-in-up">
+                <div class="inline-block mb-8 hero-icon">
+                    <img src="https://marketing-assets.youmind.com/youmind-logo.png" alt="YouMind Logo"
+                        class="h-20 w-20 object-contain">
                 </div>
-                <div>
-                    <h1 class="text-3xl font-bold text-gray-900">YouMind 增强插件</h1>
-                    <p class="mt-2 text-lg text-gray-600">为你的资源库添加一键发送到聊天功能，支持网格与列表视图。</p>
+
+                <h1
+                    class="text-5xl sm:text-6xl lg:text-7xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 via-blue-800 to-blue-600 mb-4 leading-tight">
+                    YouMind 增强插件
+                </h1>
+
+                <p class="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto mb-6 leading-relaxed">
+                    一键发送资源到聊天。支持网格与列表视图，赋能您的 AI 对话体验。
+                </p>
+
+                <div class="flex flex-wrap gap-3 justify-center">
+                    <div
+                        class="flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-sky-200/60 text-sm font-medium text-gray-700 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="text-sky-600">
+                            <path d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        即插即用
+                    </div>
+                    <div
+                        class="flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-sky-200/60 text-sm font-medium text-gray-700 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="text-sky-600">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        完全本地
+                    </div>
+                    <div
+                        class="flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-sky-200/60 text-sm font-medium text-gray-700 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="text-sky-600">
+                            <circle cx="12" cy="12" r="1"></circle>
+                            <path d="M12 1v6m0 6v6"></path>
+                            <path d="M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24"></path>
+                            <path d="M1 12h6m6 0h6"></path>
+                            <path d="M4.22 19.78l4.24-4.24m5.08-5.08l4.24-4.24"></path>
+                        </svg>
+                        跨浏览器
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <main class="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-12">
+    <main class="max-w-5xl mx-auto px-4 py-10 sm:px-6 lg:px-8 space-y-8">
 
         <!-- Step 1: Install Tampermonkey -->
-        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-            <div class="flex items-start gap-4">
-                <div
-                    class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-blue-100 text-blue-600 font-bold text-lg">
-                    1</div>
-                <div class="flex-1">
-                    <h2 class="text-xl font-bold text-gray-900 mb-2">安装油猴插件 (Tampermonkey)</h2>
-                    <p class="text-gray-600 mb-6">首先，你需要为浏览器安装 Tampermonkey 扩展。它是一个用于管理用户脚本的工具。</p>
+        <section class="card-elevated rounded-2xl p-6 lg:p-8 fade-in-up" style="animation-delay: 0.1s;">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <div class="flex-shrink-0">
+                    <div class="step-badge h-12 w-12 flex items-center justify-center rounded-2xl text-white text-2xl">
+                        1
+                    </div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">安装油猴插件</h2>
+                    <p class="text-lg text-gray-600 mb-4">
+                        Tampermonkey 是一个强大的浏览器扩展，用于管理和运行用户脚本。为您的浏览器选择对应版本安装：
+                    </p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <a href="https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo"
-                            target="_blank"
-                            class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors group">
-                            <img src="https://www.google.com/chrome/static/images/chrome-logo.svg" class="w-6 h-6"
-                                alt="Chrome">
-                            <span class="font-medium text-gray-700 group-hover:text-blue-600">Chrome / Edge</span>
+                            target="_blank" rel="noopener"
+                            class="browser-btn flex flex-col items-center gap-3 px-6 py-6 rounded-2xl">
+                            <img src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/googlechrome.svg"
+                                alt="Chrome" width="24" height="24" class="opacity-80">
+                            <div class="text-center">
+                                <p class="font-semibold text-gray-900 text-lg">Chrome / Edge</p>
+                                <p class="text-sm text-gray-500 mt-1">推荐</p>
+                            </div>
                         </a>
                         <a href="https://addons.mozilla.org/zh-CN/firefox/addon/tampermonkey/" target="_blank"
-                            class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors group">
-                            <img src="https://www.mozilla.org/media/protocol/img/logos/firefox/browser/logo.f09070bb80d8.svg"
-                                class="w-6 h-6" alt="Firefox">
-                            <span class="font-medium text-gray-700 group-hover:text-blue-600">Firefox</span>
+                            rel="noopener" class="browser-btn flex flex-col items-center gap-3 px-6 py-6 rounded-2xl">
+                            <img src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/firefox.svg" alt="Firefox"
+                                width="24" height="24" class="opacity-80">
+                            <div class="text-center">
+                                <p class="font-semibold text-gray-900 text-lg">Firefox</p>
+                                <p class="text-sm text-gray-500 mt-1">&nbsp;</p>
+                            </div>
                         </a>
-                        <a href="https://apps.apple.com/us/app/tampermonkey/id1482490089" target="_blank"
-                            class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors group">
-                            <svg class="w-6 h-6 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
-                                <path
-                                    d="M17.331 16.326c-.341.528-.698 1.056-1.189 1.492-.516.452-1.048.868-1.748.868-.669 0-.964-.378-1.579-.378-.636 0-.895.358-1.564.358-.754 0-1.353-.472-1.834-.925-1.455-1.36-2.614-4.085-1.082-6.522 1.002-1.638 2.378-1.769 3.125-1.769.658 0 1.258.423 1.636.423.364 0 .979-.472 1.837-.472.936.012 1.954.385 2.583 1.144-.047.039-1.558.835-1.558 2.628 0 1.704 1.358 2.457 1.393 2.476l-.02.079zM12.784 7.29c.677-.852 1.059-2.029.932-3.197-1.109.043-2.28.618-2.932 1.464-.606.776-.995 1.967-.866 3.122 1.145.086 2.196-.538 2.866-1.389z" />
-                            </svg>
-                            <span class="font-medium text-gray-700 group-hover:text-blue-600">Safari</span>
+                        <a href="https://apps.apple.com/us/app/tampermonkey/id1482490089" target="_blank" rel="noopener"
+                            class="browser-btn flex flex-col items-center gap-3 px-6 py-6 rounded-2xl">
+                            <img src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/safari.svg" alt="Safari"
+                                width="24" height="24" class="opacity-80">
+                            <div class="text-center">
+                                <p class="font-semibold text-gray-900 text-lg">Safari</p>
+                                <p class="text-sm text-gray-500 mt-1">&nbsp;</p>
+                            </div>
                         </a>
                     </div>
                 </div>
@@ -81,275 +332,137 @@
         </section>
 
         <!-- Step 2: Install Script -->
-        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-            <div class="flex items-start gap-4">
-                <div
-                    class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-blue-100 text-blue-600 font-bold text-lg">
-                    2</div>
-                <div class="flex-1 w-full">
-                    <h2 class="text-xl font-bold text-gray-900 mb-2">安装插件代码</h2>
-                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4 text-sm text-yellow-800">
-                        <strong>⚠️ 注意：</strong> 如果你之前安装过版本，请务必先清空原来的所有代码，再粘贴下方的新代码。
+        <section class="card-elevated rounded-2xl p-6 lg:p-8 fade-in-up" style="animation-delay: 0.2s;">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <div class="flex-shrink-0">
+                    <div class="step-badge h-12 w-12 flex items-center justify-center rounded-2xl text-white text-2xl">
+                        2
                     </div>
-                    <ul class="list-disc list-inside text-gray-600 mb-6 space-y-2">
-                        <li>点击浏览器右上角的 Tampermonkey 图标。</li>
-                        <li>选择 <strong>“添加新脚本...”</strong>。</li>
-                        <li>删除编辑器中现有的所有代码 (Ctrl+A, Delete)。</li>
-                        <li>复制下方的代码，粘贴到编辑器中。</li>
-                        <li>按 <strong>Ctrl+S (Win)</strong> or <strong>Cmd+S (Mac)</strong> 保存。</li>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">复制脚本代码</h2>
+                    <p class="text-lg text-gray-600 mb-4">
+                        将下方代码复制到 Tampermonkey 新脚本编辑器中。如果之前安装过，请先清空所有旧代码。
+                    </p>
+
+                    <div class="alert-warning rounded-xl p-4 mb-4 flex items-start gap-3">
+                        <div class="text-lg flex-shrink-0">⚠</div>
+                        <div>
+                            <strong class="block mb-1">清空旧代码</strong>
+                            <p class="text-sm">如果之前安装过版本，请务必先清空原来的所有代码，再粘贴下方的新代码。</p>
+                        </div>
+                    </div>
+
+                    <ul class="feature-list mb-4 text-gray-700">
+                        <li>点击浏览器右上角的 <span class="font-semibold text-gray-900">Tampermonkey 图标</span></li>
+                        <li>选择 <span class="font-semibold text-gray-900">「添加新脚本...」</span></li>
+                        <li>删除编辑器中的所有代码（<code class="bg-gray-100 px-2 py-1 rounded text-sm font-mono">Ctrl+A</code>,
+                            <code class="bg-gray-100 px-2 py-1 rounded text-sm font-mono">Delete</code>）
+                        </li>
+                        <li>复制下方代码，粘贴到编辑器</li>
+                        <li>按 <span class="font-semibold text-gray-900">Ctrl+S</span> (Windows) 或 <span
+                                class="font-semibold text-gray-900">Cmd+S</span> (Mac) 保存</li>
                     </ul>
 
-                    <div class="relative w-full">
-                        <div class="absolute right-4 top-4">
-                            <button onclick="copyCode()" id="copyBtn"
-                                class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md active:scale-95">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                                </svg>
-                                复制代码
-                            </button>
-                        </div>
-                        <pre class="code-block rounded-xl p-6 overflow-x-auto text-sm leading-relaxed h-[400px] w-full"><code id="pluginCode">// ==UserScript==
-// @name         YouMind Pro 资源增强
-// @namespace    http://tampermonkey.net/
-// @version      1.3
-// @description  为 YouMind 资源库添加一键发送到聊天功能，支持列表和网格视图 (Robust SPA Fix)
-// @author       YouMind User
-// @match        *://*/*
-// @grant        none
-// ==/UserScript==
-
-(function () {
-    console.log('启动youmind资源增强插件 v1.3...');
-
-    // 1. 核心功能：添加资源到聊天
-    // 定义在最前面，确保任何地方都能调用
-    function addResourceToChat(resourceData) {
-        const { resourceId, imageSrc, title } = resourceData;
-
-        // 查找 ProseMirror 编辑器
-        const askAiTextarea = document.querySelector('[data-ask-ai-textarea="true"]');
-        if (!askAiTextarea) {
-            console.error('Plugin Error: 未找到输入框 [data-ask-ai-textarea]');
-            return;
-        }
-
-        const editor = askAiTextarea.querySelector('.ProseMirror');
-        if (!editor) {
-            console.error('Plugin Error: 未找到 ProseMirror 编辑器');
-            return;
-        }
-
-        // 检查是否已存在相同的 mention
-        const existingMention = editor.querySelector(\`[data-id="\${resourceId}"]\`);
-        if (existingMention) {
-            console.log(\`资源 \${resourceId} 已存在，跳过\`);
-            // 高亮提示
-            existingMention.style.transition = 'background-color 0.3s ease';
-            existingMention.style.backgroundColor = 'rgba(59, 130, 246, 0.3)';
-            setTimeout(() => existingMention.style.backgroundColor = '', 300);
-            return;
-        }
-
-        console.log('Adding resource:', title, resourceId);
-
-        // 聚焦编辑器
-        editor.focus();
-
-        // 构建 mention HTML
-        const mentionHtml = \`<span data-type="mention-file" data-id="\${resourceId}" data-mention-type="snip" class="mention-file" contenteditable="false">@\${title || 'resource'}</span> \`;
-        const mentionText = \`@\${title || 'resource'} \`;
-
-        try {
-            // 尝试使用 ClipboardEvent 模拟粘贴 (首选，最兼容 Tiptap)
-            const pasteEvent = new ClipboardEvent('paste', {
-                bubbles: true,
-                cancelable: true,
-                clipboardData: new DataTransfer()
-            });
-            pasteEvent.clipboardData.setData('text/html', mentionHtml);
-            pasteEvent.clipboardData.setData('text/plain', mentionText);
-            editor.dispatchEvent(pasteEvent);
-        } catch (e) {
-            console.warn('Paste event failed, using execCommand fallback', e);
-            try {
-                // 降级方案
-                document.execCommand('insertHTML', false, mentionHtml);
-            } catch (err) {
-                console.error('Insert failed:', err);
-            }
-        }
-    }
-
-    // 2. 处理单个列表项（List View）
-    function processListItem(listItem) {
-        if (listItem.dataset.hasChatButton) return;
-        
-        const groupContainer = listItem.querySelector('.group');
-        if (!groupContainer) return;
-
-        const menuButton = groupContainer.querySelector('button[data-slot="dropdown-menu-trigger"]');
-        if (!menuButton) return;
-
-        const entityId = listItem.dataset.entityId;
-        const mainButton = groupContainer.querySelector('button[title]');
-        const title = mainButton ? mainButton.getAttribute('title') : 'Resource';
-        const img = groupContainer.querySelector('img');
-        const imageSrc = img ? img.src : null;
-
-        if (!entityId) return;
-
-        const addToChatBtn = document.createElement('button');
-        addToChatBtn.className = 'items-center justify-center whitespace-nowrap font-normal transition-all [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none aria-invalid:border-destructive disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed rounded-md gap-0 text-accent-foreground hover:bg-snip-card active:bg-muted hover:text-accent-foreground disabled:text-muted-foreground h-6 w-6 p-[4px] [&_svg]:size-[16px] hidden group-hover:flex mr-1';
-        addToChatBtn.type = 'button';
-        addToChatBtn.title = '添加到聊天';
-        addToChatBtn.innerHTML = \`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square-plus"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 10h6"/><path d="M12 7v6"/></svg>\`;
-
-        addToChatBtn.addEventListener('click', (e) => {
-            e.preventDefault(); e.stopPropagation();
-            addResourceToChat({resourceId: entityId, imageSrc: imageSrc, title: title});
-            addToChatBtn.style.transform = 'scale(0.9)';
-            setTimeout(() => addToChatBtn.style.transform = 'scale(1)', 150);
-        });
-
-        menuButton.parentNode.insertBefore(addToChatBtn, menuButton);
-        listItem.dataset.hasChatButton = 'true';
-    }
-
-    // 3. 处理单个网格卡片（Masonry Grid）
-    function processCard(card) {
-        if (card.dataset.hasChatButton) return;
-        if (!card.querySelector('img') && !card.textContent.trim()) return;
-
-        let actionsContainer = card.querySelector('.flex.flex-row.items-center.transition-opacity.absolute.right-4.top-3');
-        if (!actionsContainer) {
-            actionsContainer = document.createElement('div');
-            actionsContainer.className = 'flex flex-row items-center transition-opacity absolute right-4 top-3 opacity-0 group-hover:opacity-100';
-            card.appendChild(actionsContainer);
-        }
-
-        const addToChatBtn = document.createElement('button');
-        addToChatBtn.className = 'inline-flex items-center justify-center whitespace-nowrap font-normal transition-all [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none aria-invalid:border-destructive disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed text-accent-foreground active:bg-muted hover:text-accent-foreground disabled:text-muted-foreground text-sm [&_svg]:size-[16px] gap-0 p-1.5 py-1.5 px-4 has-[>svg]:px-3 leading-5 h-8 w-8 rounded-full bg-[#E4E4E7] hover:bg-[#E4E4E7]/90 !text-black mr-2';
-        addToChatBtn.type = 'button';
-        addToChatBtn.setAttribute('data-slot', 'button');
-        addToChatBtn.innerHTML = \`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square-plus"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 10h6"/><path d="M12 7v6"/></svg>\`;
-
-        addToChatBtn.addEventListener('click', (e) => {
-            e.preventDefault(); e.stopPropagation();
-            
-            const imgElement = card.querySelector('img');
-            const titleElement = card.querySelector('.line-clamp-1') || card.querySelector('.truncate');
-            
-            let resourceId = card.dataset.entityId;
-             if (!resourceId) { const ec = card.closest('[data-entity-id]'); if (ec) resourceId = ec.dataset.entityId; }
-            if (!resourceId && card.dataset.resourceId) resourceId = card.dataset.resourceId;
-            if (!resourceId) resourceId = \`temp-\${Date.now()}\`;
-
-            addResourceToChat({
-                resourceId: resourceId,
-                imageSrc: imgElement ? imgElement.src : '',
-                title: titleElement ? titleElement.textContent.trim() : 'Resource'
-            });
-
-            addToChatBtn.style.transform = 'scale(0.9)';
-            setTimeout(() => addToChatBtn.style.transform = 'scale(1)', 150);
-        });
-
-        actionsContainer.insertBefore(addToChatBtn, actionsContainer.firstChild);
-        card.dataset.hasChatButton = 'true';
-    }
-
-    // 4. 初始化 DropZone 样式和事件
-    function initializeDropZone(dropZone) {
-        if (dropZone.dataset.dropZoneInitialized) return;
-        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; dropZone.classList.add('drag-over'); });
-        dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('drag-over'); });
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault(); dropZone.classList.remove('drag-over');
-            try { addResourceToChat(JSON.parse(e.dataTransfer.getData('application/youmind-resource'))); } catch (err) {
-                console.error('Json Error', err);
-            }
-        });
-
-        if (!document.getElementById('youmind-plugin-styles')) {
-            const style = document.createElement('style');
-            style.id = 'youmind-plugin-styles';
-            style.textContent = \`
-                [data-ask-ai-textarea="true"].drag-over { border: 2px solid #3b82f6 !important; background-color: rgba(59, 130, 246, 0.08) !important; } 
-                .add-to-chat-btn { transform: scale(1); transition: transform 0.2s; } 
-                .add-to-chat-btn:active { transform: scale(0.9); }
-            \`;
-            document.head.appendChild(style);
-        }
-        dropZone.dataset.dropZoneInitialized = 'true';
-    }
-
-    // 5. 统一处理入口
-    function processAllElements() {
-        // Grid View
-        const gridCards = document.querySelectorAll('.masonry-grid-item, .group.relative.flex-col');
-        gridCards.forEach(card => {
-             if(card.querySelector('img') && !card.dataset.hasChatButton) { processCard(card); }
-        });
-
-        // List View
-        const listItems = document.querySelectorAll('li[data-entity-id]:not([data-has-chat-button])');
-        listItems.forEach(processListItem);
-        
-        // Input
-        const askAiTextarea = document.querySelector('[data-ask-ai-textarea="true"]:not([data-drop-zone-initialized])');
-        if (askAiTextarea) initializeDropZone(askAiTextarea);
-    }
-
-    // 6. 真正的 SPA 页面变化监听 (兼容 React Router)
-    function observePageChanges() {
-        const targetNode = document.body;
-        const config = { childList: true, subtree: true };
-
-        const observer = new MutationObserver((mutationsList) => {
-            let shouldProcess = false;
-            for (const mutation of mutationsList) {
-                if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
-                    shouldProcess = true; 
-                    break;
-                }
-            }
-            if (shouldProcess) {
-                if(window._youmindTimer) clearTimeout(window._youmindTimer);
-                window._youmindTimer = setTimeout(processAllElements, 300);
-            }
-        });
-        observer.observe(targetNode, config);
-        
-        const originalPushState = history.pushState;
-        history.pushState = function() {
-            originalPushState.apply(this, arguments);
-            setTimeout(processAllElements, 500); 
-        };
-        window.addEventListener('popstate', () => { setTimeout(processAllElements, 500); });
-
-        processAllElements();
-    }
-
-    // 启动
-    console.log('YouMind Plugin: Initializing Observer...');
-    observePageChanges();
-})();</code></pre>
+                    <div class="relative rounded-2xl overflow-hidden">
+                        <button onclick="copyCode()" id="copyBtn"
+                            class="btn-primary absolute right-4 top-4 flex items-center gap-2 text-white px-4 py-2 rounded-lg text-sm font-medium z-10">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                            </svg>
+                            复制代码
+                        </button>
+                        <pre
+                            class="code-block code-scroll rounded-xl p-6 overflow-auto text-sm leading-relaxed h-[480px]"><code id="pluginCode">// Loading latest version of youmind-plugin.js...
+// If this text persists, please ensure you are running this page via a local server (http://localhost) 
+// or that youmind-plugin.js exists in the same directory.
+</code></pre>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Step 3: Enjoy -->
-        <div class="text-center pb-12">
-            <h3 class="text-2xl font-bold text-gray-900">🎉 大功告成！</h3>
-            <p class="mt-2 text-gray-600">现在刷新你的页面，插件将自动监测页面变化，无需手动刷新。</p>
+        <!-- Dynamic Script Loader -->
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const codeBlock = document.getElementById('pluginCode');
+                const timestamp = new Date().getTime(); // Prevent caching
+
+                fetch(`youmind-plugin.js?t=${timestamp}`)
+                    .then(response => {
+                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                        return response.text();
+                    })
+                    .then(text => {
+                        codeBlock.textContent = text;
+                    })
+                    .catch(err => {
+                        console.error('Failed to load plugin script:', err);
+                        codeBlock.textContent = `// Error loading plugin code.\n// Please manually copy the code from 'youmind-plugin.js' or check console for details.\n// Error: ${err.message}`;
+                    });
+            });
+        </script></code></pre>
         </div>
+        </div>
+        </div>
+        </section>
+
+        <!-- Step 3: Enjoy -->
+        <section class="card-elevated rounded-2xl p-6 lg:p-8 fade-in-up" style="animation-delay: 0.3s;">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <div class="flex-shrink-0">
+                    <div class="step-badge h-12 w-12 flex items-center justify-center rounded-2xl text-white text-2xl">
+                        3
+                    </div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">刷新并开始使用</h2>
+                    <p class="text-lg text-gray-600 mb-4">
+                        保存脚本后，刷新 YouMind 页面，插件将自动激活。现在您可以一键发送资源到聊天了！
+                    </p>
+
+                    <div class="success-box p-6">
+                        <div class="flex items-start gap-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="text-sky-600 flex-shrink-0 mt-0.5">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z">
+                                </path>
+                            </svg>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900 mb-2">已准备就绪</h3>
+                                <ul class="feature-list text-gray-700 text-sm">
+                                    <li>在<span class="font-semibold text-gray-900">列表视图</span>中，资源旁显示发送按钮</li>
+                                    <li>在<span class="font-semibold text-gray-900">网格视图</span>中，悬停时显示发送按钮</li>
+                                    <li>点击按钮，资源<span class="font-semibold text-gray-900">自动添加到对话框</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
 
     </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-sky-100 bg-white/40 backdrop-blur">
+        <div class="max-w-5xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex items-center justify-between">
+            <p class="text-sm text-gray-600">YouMind Pro 资源增强 • 一键发送，赋能聊天</p>
+            <a href="https://x.com/ttmouse" target="_blank" rel="noopener"
+                class="flex items-center gap-2 text-sky-600 hover:text-sky-700 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2s9 5 20 5a9.5 9.5 0 00-9-5.5c4.75 2.25 9-1 11-5-2.5 1-5 1.6-7.5 1.6 2.5-1.5 5-3 5.5-5.5z" />
+                </svg>
+                Follow
+            </a>
+        </div>
+    </footer>
 
     <script>
         function copyCode() {
@@ -357,15 +470,15 @@
             navigator.clipboard.writeText(code).then(() => {
                 const btn = document.getElementById('copyBtn');
                 const originalHtml = btn.innerHTML;
-                btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> 已复制！';
-                btn.classList.add('bg-green-600', 'hover:bg-green-700');
-                btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 已复制！';
+                btn.classList.add('bg-green-500');
+                btn.classList.remove('btn-primary');
 
                 setTimeout(() => {
                     btn.innerHTML = originalHtml;
-                    btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
-                    btn.classList.remove('bg-green-600', 'hover:bg-green-700');
-                }, 2000);
+                    btn.classList.add('btn-primary');
+                    btn.classList.remove('bg-green-500');
+                }, 2500);
             }).catch(err => {
                 console.error('复制失败:', err);
             });

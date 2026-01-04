@@ -188,21 +188,379 @@
         dropZone.dataset.dropZoneInitialized = 'true';
     }
 
-    // 5. 统一处理入口
-    function processAllElements() {
-        // Grid View
-        const gridCards = document.querySelectorAll('.masonry-grid-item, .group.relative.flex-col');
-        gridCards.forEach(card => {
-            if (card.querySelector('img') && !card.dataset.hasChatButton) { processCard(card); }
+    // 5. 统一处理 & 分组筛选 (Two Dimensions: Type + Group)
+    let activeTypeFilter = 'All';  // Type dimension (Article, Video, etc.)
+    let activeGroupFilter = 'All'; // Group dimension (Attachments, Thoughts, Snips)
+    let searchValue = '';
+    const typeCounts = new Map();  // Type counts
+    const groupCounts = new Map(); // Group counts (original)
+
+    // Helper: Detect Type (Media Type)
+    // The app stores type info somewhere - we search thoroughly
+    function detectType(card) {
+        // === 1. Search all data-* attributes on card and ancestors ===
+        let el = card;
+        while (el && el !== document.body) {
+            const attrs = el.dataset;
+            for (const key in attrs) {
+                const val = (attrs[key] || '').toLowerCase();
+                // Common attribute names: type, resourceType, snipType, entityType, contentType, mediaType
+                if (/type|kind|category/i.test(key)) {
+                    if (val.includes('article') || val.includes('link') || val.includes('bookmark')) return 'Article';
+                    if (val.includes('video')) return 'Video';
+                    if (val.includes('voice') || val.includes('audio') || val.includes('podcast')) return 'Audio';
+                    if (val.includes('image') || val.includes('photo') || val.includes('picture')) return 'Image';
+                    if (val.includes('pdf')) return 'PDF';
+                    if (val.includes('office') || val.includes('doc') || val.includes('excel') || val.includes('word')) return 'Office';
+                    if (val.includes('text') || val.includes('txt') || val.includes('file')) return 'Text';
+                    if (val.includes('thought') || val.includes('note') || val.includes('memo')) return 'Note';
+                }
+            }
+            el = el.parentElement;
+        }
+
+        // === 2. Check ALL class names in card and its descendants ===
+        const allClasses = card.className + ' ' + Array.from(card.querySelectorAll('*')).map(e => e.className).join(' ');
+        const classLower = allClasses.toLowerCase();
+
+        // Thought/Note detection
+        if (classLower.includes('thought') || classLower.includes('memo') || classLower.includes('note-card')) return 'Note';
+
+        // Video detection
+        if (classLower.includes('video') || classLower.includes('player')) return 'Video';
+
+        // Audio/Voice detection
+        if (classLower.includes('audio') || classLower.includes('voice') || classLower.includes('podcast') || classLower.includes('sound')) return 'Audio';
+
+        // Image detection (specific image container classes)
+        if (classLower.includes('image-card') || classLower.includes('photo-card') || classLower.includes('gallery')) return 'Image';
+
+        // === 3. Check for type-specific DOM elements ===
+        // Video
+        if (card.querySelector('video, [data-video], .video-player, .video-thumbnail')) return 'Video';
+
+        // Audio
+        if (card.querySelector('audio, [data-audio], .audio-player, .voice-memo, .audio-thumbnail')) return 'Audio';
+
+        // PDF icon or link
+        if (card.querySelector('[class*="pdf"], [data-pdf], a[href$=".pdf"]')) return 'PDF';
+
+        // Office documents
+        if (card.querySelector('[class*="office"], [class*="word"], [class*="excel"], a[href$=".docx"], a[href$=".doc"], a[href$=".xlsx"], a[href$=".pptx"]')) return 'Office';
+
+        // === 4. Content-based heuristics (fallback) ===
+        const text = card.textContent.trim();
+        const links = Array.from(card.querySelectorAll('a[href]'));
+        const imgs = Array.from(card.querySelectorAll('img'));
+
+        // Check link hrefs for file extensions
+        for (const link of links) {
+            const href = (link.href || '').toLowerCase();
+            if (href.includes('.pdf')) return 'PDF';
+            if (/\.(doc|docx|xls|xlsx|ppt|pptx)/.test(href)) return 'Office';
+            if (/\.(mp4|mov|webm|avi|mkv)/.test(href)) return 'Video';
+            if (/\.(mp3|wav|aac|m4a|ogg|flac)/.test(href)) return 'Audio';
+        }
+
+        // Note: Thought container class (original detection)
+        if (card.querySelector('.thought-thumbnail-thought-container')) return 'Note';
+
+        // Image-focused cards: Has significant image, minimal text
+        if (imgs.length > 0) {
+            const textLength = text.replace(/\s+/g, '').length;
+            // If image is prominent (text < 100 chars), classify as Image
+            if (textLength < 100) return 'Image';
+        }
+
+        // Article: Has external link with substantial text
+        if (links.some(a => a.href && !a.href.includes(window.location.hostname)) && text.length > 30) {
+            return 'Article';
+        }
+
+        // Article fallback: Has any link with substantial text
+        if (links.length > 0 && text.length > 50) return 'Article';
+
+        // Text: Pure text, no media
+        if (text.length > 0 && imgs.length === 0 && links.length === 0) return 'Text';
+
+        // Catch-all
+        if (imgs.length > 0) return 'Image';
+
+        return 'Other';
+    }
+
+    // Helper: Detect Group (Original grouping logic)
+    function detectGroup(card) {
+        if (card.querySelector('.thought-thumbnail-thought-container')) return 'Thoughts';
+        if (card.querySelector('img')) return 'Attachments';
+        if (card.textContent.trim().length > 0) return 'Snips';
+        return 'Others';
+    }
+
+    const typeLabels = {
+        'All': '全部类型', 'Article': '文章', 'Video': '视频', 'Audio': '语音',
+        'Image': '图片', 'PDF': 'PDF', 'Office': 'Office', 'Text': '文本',
+        'Note': '笔记', 'Other': '其他'
+    };
+    const groupLabels = {
+        'All': '全部分组', 'Attachments': '附件', 'Thoughts': '想法', 'Snips': '片段', 'Others': '其他'
+    };
+
+    function renderFilterBar() {
+        const gridItem = document.querySelector('.masonry-grid-item');
+        if (!gridItem) return;
+
+        const gridContainer = gridItem.parentElement;
+        if (!gridContainer) return;
+        const mainContainer = gridContainer.parentElement;
+        if (!mainContainer) return;
+
+        let filterContainer = document.getElementById('youmind-plugin-filter-bar');
+        if (filterContainer && !document.body.contains(filterContainer)) filterContainer = null;
+
+        if (!filterContainer) {
+            filterContainer = document.createElement('div');
+            filterContainer.id = 'youmind-plugin-filter-bar';
+            // TRANSPARENT: No background, no border - blend with page
+            filterContainer.className = 'sticky top-0 z-50 mb-2 w-full';
+
+            filterContainer.innerHTML = `
+                <div class="flex items-center gap-6 px-4 h-10 w-full max-w-[1800px] mx-auto">
+                    <!-- Group Filter Section -->
+                    <div class="flex items-center gap-1 flex-shrink-0" id="youmind-plugin-group-filters"></div>
+                    
+                    <!-- Separator -->
+                    <div class="h-5 w-px bg-border/40"></div>
+                    
+                    <!-- Type Filter Section -->
+                    <div class="flex items-center gap-1 flex-1 overflow-x-auto no-scrollbar" id="youmind-plugin-type-filters"></div>
+
+                    <!-- Search -->
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-muted-foreground/40">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            </div>
+                            <input type="text" id="youmind-plugin-search-input" placeholder="搜索..." 
+                                class="h-6 w-24 focus:w-40 pl-6 pr-2 bg-transparent text-xs border-none outline-none transition-all placeholder:text-muted-foreground/30 text-muted-foreground focus:text-foreground"
+                                value="${searchValue}">
+                        </div>
+                    </div>
+                </div>
+            `;
+            mainContainer.insertBefore(filterContainer, gridContainer);
+
+            filterContainer.querySelector('#youmind-plugin-search-input').addEventListener('input', (e) => {
+                searchValue = e.target.value.toLowerCase();
+                applyFilter();
+            });
+        }
+
+        // Render Group Buttons (Original dimension)
+        const groupsContainer = filterContainer.querySelector('#youmind-plugin-group-filters');
+        groupsContainer.innerHTML = '';
+        const createGroupBtn = (key, label) => {
+            const btn = document.createElement('button');
+            const isActive = activeGroupFilter === key;
+            const count = key === 'All' ? '' : ` (${groupCounts.get(key) || 0})`;
+            btn.className = `whitespace-nowrap px-2 py-1 text-xs transition-all rounded select-none ${isActive ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:text-foreground'
+                }`;
+            btn.textContent = label + count;
+            btn.onclick = () => { activeGroupFilter = key; renderFilterBar(); applyFilter(); };
+            return btn;
+        };
+        groupsContainer.appendChild(createGroupBtn('All', groupLabels['All']));
+        // Dynamic: show all groups that have items, sorted by preferred order then alphabetically
+        const preferredGroupOrder = ['Attachments', 'Thoughts', 'Snips', 'Others'];
+        const allGroups = Array.from(groupCounts.keys()).sort((a, b) => {
+            const aIdx = preferredGroupOrder.indexOf(a);
+            const bIdx = preferredGroupOrder.indexOf(b);
+            if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+            if (aIdx !== -1) return -1;
+            if (bIdx !== -1) return 1;
+            return a.localeCompare(b);
+        });
+        allGroups.forEach(key => {
+            if (groupCounts.get(key) > 0) {
+                const label = groupLabels[key] || key; // Use key itself if no label defined
+                groupsContainer.appendChild(createGroupBtn(key, label));
+            }
         });
 
-        // List View
+        // Render Type Buttons
+        const typesContainer = filterContainer.querySelector('#youmind-plugin-type-filters');
+        typesContainer.innerHTML = '';
+        const createTypeBtn = (key, label) => {
+            const btn = document.createElement('button');
+            const isActive = activeTypeFilter === key;
+            const count = key === 'All' ? '' : ` (${typeCounts.get(key) || 0})`;
+            btn.className = `whitespace-nowrap px-2 py-1 text-xs transition-all rounded select-none ${isActive ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:text-foreground'
+                }`;
+            btn.textContent = label + count;
+            btn.onclick = () => { activeTypeFilter = key; renderFilterBar(); applyFilter(); };
+            return btn;
+        };
+        typesContainer.appendChild(createTypeBtn('All', typeLabels['All']));
+        ['Article', 'Video', 'Audio', 'Image', 'PDF', 'Office', 'Text', 'Note', 'Other'].forEach(key => {
+            if (typeCounts.get(key) > 0) typesContainer.appendChild(createTypeBtn(key, typeLabels[key]));
+        });
+    }
+
+    function reflowMasonry(visibleCards) {
+        if (!visibleCards || visibleCards.length === 0) return;
+        const firstCard = visibleCards[0];
+        const cardWidth = firstCard.getBoundingClientRect().width;
+        const gap = 16;
+        const gridItem = document.querySelector('.masonry-grid-item');
+        const parent = gridItem ? gridItem.parentElement : null;
+        if (!parent) return;
+        const parentWidth = parent.getBoundingClientRect().width;
+        if (parentWidth < cardWidth) return;
+        const colCount = Math.floor((parentWidth + gap) / (cardWidth + gap));
+        const colHeights = new Array(colCount).fill(0);
+
+        visibleCards.forEach(card => {
+            let minHeight = colHeights[0], colIndex = 0;
+            for (let i = 1; i < colCount; i++) {
+                if (colHeights[i] < minHeight) { minHeight = colHeights[i]; colIndex = i; }
+            }
+            card.style.position = 'absolute';
+            card.style.left = `${colIndex * (cardWidth + gap)}px`;
+            card.style.top = `${minHeight}px`;
+            colHeights[colIndex] += card.getBoundingClientRect().height + gap;
+        });
+        parent.style.height = `${Math.max(...colHeights)}px`;
+    }
+
+    function resetNativeLayout() {
+        // When all filters are cleared, we still need to re-layout all cards
+        // The native masonry library may not respond to resize events alone
+        const cards = document.querySelectorAll('.masonry-grid-item');
+        const allCards = [];
+
+        cards.forEach(card => {
+            // First, show all cards
+            card.style.display = '';
+            card.style.opacity = '1';
+            card.style.transform = 'scale(1)';
+            allCards.push(card);
+        });
+
+        // Use our own masonry layout to properly position all cards
+        // This ensures consistent behavior whether filtered or not
+        setTimeout(() => {
+            reflowMasonry(allCards);
+        }, 50);
+    }
+
+    function applyFilter() {
+        if (window.filterTimeout) clearTimeout(window.filterTimeout);
+        window.filterTimeout = setTimeout(() => {
+            const cards = document.querySelectorAll('.masonry-grid-item');
+            const visibleCards = [];
+            const hasActiveFilter = activeTypeFilter !== 'All' || activeGroupFilter !== 'All' || searchValue !== '';
+
+            cards.forEach(card => {
+                const cardType = card.dataset.cardType;
+                const cardGroup = card.dataset.cardGroup;
+                const cardText = (card.textContent || '').toLowerCase();
+
+                const matchesType = activeTypeFilter === 'All' || cardType === activeTypeFilter;
+                const matchesGroup = activeGroupFilter === 'All' || cardGroup === activeGroupFilter;
+                const matchesSearch = !searchValue || cardText.includes(searchValue);
+
+                if (matchesType && matchesGroup && matchesSearch) {
+                    card.style.display = '';
+                    card.style.opacity = '1';
+                    card.style.transform = 'scale(1)';
+                    visibleCards.push(card);
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            if (hasActiveFilter) {
+                reflowMasonry(visibleCards);
+            } else {
+                resetNativeLayout();
+            }
+        }, 50);
+    }
+
+    function processAllElements() {
+        typeCounts.clear();
+        groupCounts.clear();
+
+        const gridCards = document.querySelectorAll('.masonry-grid-item');
+        let needsRecheck = false;
+
+        gridCards.forEach(card => {
+            // Check if any images in this card are still loading
+            const images = card.querySelectorAll('img');
+            let hasLoadingImages = false;
+
+            images.forEach(img => {
+                if (!img.complete) {
+                    hasLoadingImages = true;
+                    // Set up listener to re-process when image loads (only once per image)
+                    if (!img.dataset.loadListenerAdded) {
+                        img.dataset.loadListenerAdded = 'true';
+                        img.addEventListener('load', () => {
+                            // Clear cached type to force re-detection
+                            delete card.dataset.cardType;
+                            // Schedule a re-process
+                            if (window._youmindImageTimer) clearTimeout(window._youmindImageTimer);
+                            window._youmindImageTimer = setTimeout(processAllElements, 200);
+                        }, { once: true });
+                    }
+                }
+            });
+
+            // If images are loading, don't cache the type yet
+            let cardType = card.dataset.cardType;
+            let cardGroup = card.dataset.cardGroup;
+
+            if (!cardType || (hasLoadingImages && cardType === 'Other')) {
+                // Re-detect if no type cached, or if it's "Other" but images are loading
+                cardType = detectType(card);
+                if (!hasLoadingImages) {
+                    card.dataset.cardType = cardType; // Only cache if images loaded
+                }
+            }
+            if (!cardGroup) {
+                cardGroup = detectGroup(card);
+                card.dataset.cardGroup = cardGroup;
+            }
+
+            typeCounts.set(cardType, (typeCounts.get(cardType) || 0) + 1);
+            groupCounts.set(cardGroup, (groupCounts.get(cardGroup) || 0) + 1);
+
+            if (!card.dataset.hasChatButton) {
+                if (card.querySelector('img') || card.textContent.trim().length > 0) {
+                    processCard(card);
+                }
+            }
+
+            if (hasLoadingImages) needsRecheck = true;
+        });
+
+        renderFilterBar();
+
         const listItems = document.querySelectorAll('li[data-entity-id]:not([data-has-chat-button])');
         listItems.forEach(processListItem);
 
-        // Input
         const askAiTextarea = document.querySelector('[data-ask-ai-textarea="true"]:not([data-drop-zone-initialized])');
         if (askAiTextarea) initializeDropZone(askAiTextarea);
+
+        if (activeTypeFilter !== 'All' || activeGroupFilter !== 'All' || searchValue) {
+            applyFilter();
+        }
+
+        // If some images are still loading, schedule another check
+        if (needsRecheck) {
+            if (window._youmindRecheckTimer) clearTimeout(window._youmindRecheckTimer);
+            window._youmindRecheckTimer = setTimeout(processAllElements, 500);
+        }
     }
 
     // 6. 真正的 SPA 页面变化监听 (兼容 React Router)

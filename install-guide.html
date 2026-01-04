@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouMind 增强插件安装指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .code-block {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Hero Section -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-4xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-6">
+                <div class="h-16 w-16 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m5 12 7-7 7 7" />
+                        <path d="M12 19V5" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">YouMind 增强插件</h1>
+                    <p class="mt-2 text-lg text-gray-600">为你的资源库添加一键发送到聊天功能，支持网格与列表视图。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-12">
+
+        <!-- Step 1: Install Tampermonkey -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            <div class="flex items-start gap-4">
+                <div
+                    class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-blue-100 text-blue-600 font-bold text-lg">
+                    1</div>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">安装油猴插件 (Tampermonkey)</h2>
+                    <p class="text-gray-600 mb-6">首先，你需要为浏览器安装 Tampermonkey 扩展。它是一个用于管理用户脚本的工具。</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <a href="https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo"
+                            target="_blank"
+                            class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors group">
+                            <img src="https://www.google.com/chrome/static/images/chrome-logo.svg" class="w-6 h-6"
+                                alt="Chrome">
+                            <span class="font-medium text-gray-700 group-hover:text-blue-600">Chrome / Edge</span>
+                        </a>
+                        <a href="https://addons.mozilla.org/zh-CN/firefox/addon/tampermonkey/" target="_blank"
+                            class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors group">
+                            <img src="https://www.mozilla.org/media/protocol/img/logos/firefox/browser/logo.f09070bb80d8.svg"
+                                class="w-6 h-6" alt="Firefox">
+                            <span class="font-medium text-gray-700 group-hover:text-blue-600">Firefox</span>
+                        </a>
+                        <a href="https://apps.apple.com/us/app/tampermonkey/id1482490089" target="_blank"
+                            class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors group">
+                            <svg class="w-6 h-6 text-gray-900" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M17.331 16.326c-.341.528-.698 1.056-1.189 1.492-.516.452-1.048.868-1.748.868-.669 0-.964-.378-1.579-.378-.636 0-.895.358-1.564.358-.754 0-1.353-.472-1.834-.925-1.455-1.36-2.614-4.085-1.082-6.522 1.002-1.638 2.378-1.769 3.125-1.769.658 0 1.258.423 1.636.423.364 0 .979-.472 1.837-.472.936.012 1.954.385 2.583 1.144-.047.039-1.558.835-1.558 2.628 0 1.704 1.358 2.457 1.393 2.476l-.02.079zM12.784 7.29c.677-.852 1.059-2.029.932-3.197-1.109.043-2.28.618-2.932 1.464-.606.776-.995 1.967-.866 3.122 1.145.086 2.196-.538 2.866-1.389z" />
+                            </svg>
+                            <span class="font-medium text-gray-700 group-hover:text-blue-600">Safari</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Install Script -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            <div class="flex items-start gap-4">
+                <div
+                    class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-blue-100 text-blue-600 font-bold text-lg">
+                    2</div>
+                <div class="flex-1 w-full">
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">安装插件代码</h2>
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4 text-sm text-yellow-800">
+                        <strong>⚠️ 注意：</strong> 如果你之前安装过版本，请务必先清空原来的所有代码，再粘贴下方的新代码。
+                    </div>
+                    <ul class="list-disc list-inside text-gray-600 mb-6 space-y-2">
+                        <li>点击浏览器右上角的 Tampermonkey 图标。</li>
+                        <li>选择 <strong>"添加新脚本..."</strong>。</li>
+                        <li>删除编辑器中现有的所有代码 (Ctrl+A, Delete)。</li>
+                        <li>复制下方的代码，粘贴到编辑器中。</li>
+                        <li>按 <strong>Ctrl+S (Win)</strong> or <strong>Cmd+S (Mac)</strong> 保存。</li>
+                    </ul>
+
+                    <div class="relative w-full">
+                        <div class="absolute right-4 top-4 z-10">
+                            <button onclick="copyCode()" id="copyBtn"
+                                class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md active:scale-95">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                                </svg>
+                                复制代码
+                            </button>
+                        </div>
+                        <pre class="code-block rounded-xl p-6 overflow-x-auto text-sm leading-relaxed h-[400px] w-full"><code id="pluginCode">// ==UserScript==
+// @name         YouMind Pro 资源增强
+// @namespace    http://tampermonkey.net/
+// @version      1.9
+// @description  为 YouMind 资源库添加一键发送到聊天功能，支持列表和网格视图（新增：原生风格筛选栏）
+// @author       YouMind User
+// @match        https://youmind.com/boards/*
+// @grant        none
+// ==/UserScript==
+
+(function () {
+    console.log('启动youmind资源增强插件 v1.9...');
+
+    // 1. 核心功能：添加资源到聊天
+    function addResourceToChat(resourceData) {
+        const { resourceId, imageSrc, title } = resourceData;
+        const askAiTextarea = document.querySelector('[data-ask-ai-textarea="true"]');
+        if (!askAiTextarea) { console.error('Plugin: 未找到输入框'); return; }
+        const editor = askAiTextarea.querySelector('.ProseMirror');
+        if (!editor) { console.error('Plugin: 未找到编辑器'); return; }
+
+        const existingMention = editor.querySelector(`[data-id="${resourceId}"]`);
+        if (existingMention) {
+            existingMention.style.transition = 'background-color 0.3s ease';
+            existingMention.style.backgroundColor = 'rgba(59, 130, 246, 0.3)';
+            setTimeout(() => existingMention.style.backgroundColor = '', 300);
+            return;
+        }
+
+        console.log('Adding resource:', title, resourceId);
+        editor.focus();
+
+        const mentionHtml = `<span data-type="mention-file" data-id="${resourceId}" data-mention-type="snip" class="mention-file" contenteditable="false">@${title || 'resource'}</span> `;
+        const mentionText = `@${title || 'resource'} `;
+
+        try {
+            const pasteEvent = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: new DataTransfer() });
+            pasteEvent.clipboardData.setData('text/html', mentionHtml);
+            pasteEvent.clipboardData.setData('text/plain', mentionText);
+            editor.dispatchEvent(pasteEvent);
+        } catch (e) {
+            console.warn('Paste failed, fallback', e);
+            try { document.execCommand('insertHTML', false, mentionHtml); } catch (err) { console.error('Insert failed:', err); }
+        }
+    }
+
+    // 2. 处理列表项（List View）
+    function processListItem(listItem) {
+        if (listItem.dataset.hasChatButton) return;
+        const groupContainer = listItem.querySelector('.group');
+        if (!groupContainer) return;
+        const menuButton = groupContainer.querySelector('button[data-slot="dropdown-menu-trigger"]');
+        if (!menuButton) return;
+        const entityId = listItem.dataset.entityId;
+        if (!entityId) return;
+        const mainButton = groupContainer.querySelector('button[title]');
+        const title = mainButton ? mainButton.getAttribute('title') : 'Resource';
+        const img = groupContainer.querySelector('img');
+        const imageSrc = img ? img.src : null;
+
+        const btn = document.createElement('button');
+        btn.className = 'items-center justify-center whitespace-nowrap font-normal transition-all [&_svg]:pointer-events-none shrink-0 outline-none rounded-md text-accent-foreground hover:bg-snip-card active:bg-muted h-6 w-6 p-[4px] [&_svg]:size-[16px] hidden group-hover:flex mr-1';
+        btn.type = 'button'; btn.title = '添加到聊天';
+        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 10h6"/><path d="M12 7v6"/></svg>`;
+        btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); addResourceToChat({resourceId: entityId, imageSrc, title}); btn.style.transform = 'scale(0.9)'; setTimeout(() => btn.style.transform = 'scale(1)', 150); });
+        menuButton.parentNode.insertBefore(btn, menuButton);
+        listItem.dataset.hasChatButton = 'true';
+    }
+
+    // 3. 处理网格卡片（Masonry Grid，含纯文本）
+    function processCard(card) {
+        if (card.dataset.hasChatButton) return;
+        if (!card.querySelector('img') && !card.textContent.trim()) return;
+
+        let actionsContainer = card.querySelector('.flex.flex-row.items-center.transition-opacity.absolute.right-4.top-3');
+        if (!actionsContainer) {
+            actionsContainer = card.querySelector('.flex.flex-row.items-center.absolute.right-4.top-3');
+        }
+        if (!actionsContainer) {
+            actionsContainer = document.createElement('div');
+            actionsContainer.className = 'flex flex-row items-center transition-opacity absolute right-4 top-3 opacity-0 group-hover:opacity-100';
+            card.appendChild(actionsContainer);
+        }
+
+        const btn = document.createElement('button');
+        btn.className = 'inline-flex items-center justify-center whitespace-nowrap font-normal transition-all [&_svg]:pointer-events-none shrink-0 outline-none text-accent-foreground active:bg-muted text-sm [&_svg]:size-[16px] h-8 w-8 rounded-full bg-[#E4E4E7] hover:bg-[#E4E4E7]/90 !text-black mr-2';
+        btn.type = 'button';
+        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 10h6"/><path d="M12 7v6"/></svg>`;
+
+        btn.addEventListener('click', (e) => {
+            e.preventDefault(); e.stopPropagation();
+            const imgElement = card.querySelector('img');
+            const titleElement = card.querySelector('.line-clamp-1, .line-clamp-2, .truncate, .title');
+            let resourceId = card.dataset.entityId;
+            if (!resourceId) { const ec = card.closest('[data-entity-id]'); if (ec) resourceId = ec.dataset.entityId; }
+            if (!resourceId && card.dataset.resourceId) resourceId = card.dataset.resourceId;
+            if (!resourceId) resourceId = `temp-${Date.now()}`;
+
+            addResourceToChat({
+                resourceId: resourceId,
+                imageSrc: imgElement ? imgElement.src : '',
+                title: titleElement ? titleElement.textContent.trim() : 'Resource'
+            });
+            btn.style.transform = 'scale(0.9)'; setTimeout(() => btn.style.transform = 'scale(1)', 150);
+        });
+
+        actionsContainer.insertBefore(btn, actionsContainer.firstChild);
+        card.dataset.hasChatButton = 'true';
+    }
+
+    // 4. DropZone
+    function initializeDropZone(dropZone) {
+        if (dropZone.dataset.dropZoneInitialized) return;
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('drag-over'); });
+        dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('drag-over'); try { addResourceToChat(JSON.parse(e.dataTransfer.getData('application/youmind-resource'))); } catch (err) {} });
+        if (!document.getElementById('youmind-plugin-styles')) {
+            const style = document.createElement('style'); style.id = 'youmind-plugin-styles';
+            style.textContent = `[data-ask-ai-textarea="true"].drag-over { border: 2px solid #3b82f6 !important; background: rgba(59, 130, 246, 0.08) !important; }`;
+            document.head.appendChild(style);
+        }
+        dropZone.dataset.dropZoneInitialized = 'true';
+    }
+
+    // 5. 统一处理 & 分组筛选
+    let activeFilter = 'All';
+    let searchValue = '';
+    const knownGroups = new Set();
+    let isFilterInitialized = false;
+
+    function renderFilterBar() {
+        const gridItem = document.querySelector('.masonry-grid-item');
+        if (!gridItem) return;
+        const parent = gridItem.parentElement; 
+        if (!parent) return;
+
+        let filterContainer = document.getElementById('youmind-plugin-filter-bar');
+        if (!filterContainer) {
+            filterContainer = document.createElement('div');
+            filterContainer.id = 'youmind-plugin-filter-bar';
+            
+            // Native-like container style
+            filterContainer.className = 'sticky top-0 z-50 mb-2 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60';
+            filterContainer.style.backgroundColor = 'var(--background, white)'; // Fallback
+
+            filterContainer.innerHTML = `
+                <div class="flex items-center justify-between gap-3 px-3 h-12 w-full max-w-[1600px] mx-auto">
+                    <!-- Left Section: Type + Groups -->
+                    <div class="flex items-center gap-4 flex-1 overflow-hidden">
+                        <!-- "Type" Label (Mocking the dropdown trigger) -->
+                        <div class="flex items-center gap-1 text-sm font-medium text-muted-foreground cursor-default px-2 py-1 rounded hover:bg-accent/50 transition-colors hidden sm:flex">
+                            <span>类型</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-50"><path d="m6 9 6 6 6-6"/></svg>
+                        </div>
+                        
+                        <!-- Divider -->
+                        <div class="h-4 w-[1px] bg-border/50 hidden sm:block"></div>
+
+                        <!-- Group Pills -->
+                        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar mask-gradient-right" id="youmind-plugin-group-filters">
+                            <!-- Buttons injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Right Section: Search -->
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-muted-foreground/50 group-focus-within:text-primary/70 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            </div>
+                            <input type="text" id="youmind-plugin-search-input" placeholder="搜索..." 
+                                class="h-8 w-32 focus:w-48 pl-8 pr-3 bg-transparent text-sm border border-transparent focus:border-border hover:bg-accent/30 rounded-md outline-none transition-all placeholder:text-muted-foreground/40"
+                                value="${searchValue}">
+                        </div>
+                    </div>
+                </div>
+            `;
+            parent.insertBefore(filterContainer, parent.firstChild);
+
+            const input = filterContainer.querySelector('#youmind-plugin-search-input');
+            input.addEventListener('input', (e) => {
+                searchValue = e.target.value.toLowerCase();
+                applyFilter();
+            });
+        }
+
+        // Render Group Buttons
+        const groupsContainer = filterContainer.querySelector('#youmind-plugin-group-filters');
+        groupsContainer.innerHTML = '';
+
+        const createBtn = (text, groupValue) => {
+            const btn = document.createElement('button');
+            const isActive = activeFilter === groupValue;
+            // Native-like pill style
+            btn.className = `whitespace-nowrap px-3 py-1.5 rounded-md text-xs transition-all duration-200 select-none ${
+                isActive 
+                    ? 'bg-blue-50 text-blue-600 font-medium' 
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+            }`;
+            // If custom vars available in typical shadcn/tailwind apps
+            if (document.documentElement.classList.contains('dark')) {
+                 btn.className = `whitespace-nowrap px-3 py-1.5 rounded-md text-xs transition-all duration-200 select-none ${
+                    isActive 
+                        ? 'bg-primary/15 text-primary font-medium' 
+                        : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                }`;
+            }
+            
+            btn.textContent = text;
+            btn.onclick = () => {
+                activeFilter = groupValue;
+                renderFilterBar();
+                applyFilter();
+            };
+            return btn;
+        };
+
+        groupsContainer.appendChild(createBtn('全部', 'All'));
+
+        const sortOrder = ['Attachments', 'Thoughts', 'Snips', 'Others'];
+        const sortedGroups = Array.from(knownGroups).sort((a, b) => {
+            const indexA = sortOrder.indexOf(a);
+            const indexB = sortOrder.indexOf(b);
+            if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+            if (indexA !== -1) return -1;
+            if (indexB !== -1) return 1;
+            return a.localeCompare(b);
+        });
+
+        sortedGroups.forEach(group => {
+            groupsContainer.appendChild(createBtn(group, group));
+        });
+    }
+
+    function applyFilter() {
+        const cards = document.querySelectorAll('.masonry-grid-item');
+        cards.forEach(card => {
+            const cardGroup = card.dataset.groupValue;
+            const cardText = (card.textContent || '').toLowerCase();
+            
+            const matchesGroup = activeFilter === 'All' || cardGroup === activeFilter;
+            const matchesSearch = !searchValue || cardText.includes(searchValue);
+
+            if (matchesGroup && matchesSearch) {
+                card.style.display = '';
+                card.style.opacity = '1'; 
+                card.style.transform = 'scale(1)';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        window.dispatchEvent(new Event('resize'));
+    }
+
+    function processAllElements() {
+        let hasNewGroups = false;
+        const gridCards = document.querySelectorAll('.masonry-grid-item, .group.relative.flex-col');
+        
+        if (gridCards.length > 0 && !isFilterInitialized) { isFilterInitialized = true; }
+
+        gridCards.forEach(card => {
+            if (!card.dataset.groupValue) {
+                let group = 'Others';
+                // 1. Thoughts
+                if (card.querySelector('.thought-thumbnail-thought-container')) { group = 'Thoughts'; }
+                // 2. Attachments
+                else if (card.querySelector('img')) { group = 'Attachments'; }
+                // 3. Snips
+                else if (card.textContent.trim().length > 0) { group = 'Snips'; }
+
+                card.dataset.groupValue = group;
+                if (!knownGroups.has(group)) { knownGroups.add(group); hasNewGroups = true; }
+            }
+            if ((card.querySelector('img') || card.textContent.trim().length > 0) && !card.dataset.hasChatButton) { processCard(card); }
+        });
+
+        if (hasNewGroups && gridCards.length > 0) { renderFilterBar(); }
+
+        const listItems = document.querySelectorAll('li[data-entity-id]:not([data-has-chat-button])');
+        listItems.forEach(processListItem);
+        const askAiTextarea = document.querySelector('[data-ask-ai-textarea="true"]:not([data-drop-zone-initialized])');
+        if (askAiTextarea) initializeDropZone(askAiTextarea);
+
+        if (activeFilter !== 'All' || searchValue) {
+            applyFilter();
+        }
+    }
+
+    // 6. SPA监听
+    function observePageChanges() {
+        const observer = new MutationObserver((mutationsList) => {
+            let shouldProcess = false;
+            for (const m of mutationsList) { if (m.type === 'childList' && m.addedNodes.length > 0) { shouldProcess = true; break; } }
+            if (shouldProcess) { if (window._youmindTimer) clearTimeout(window._youmindTimer); window._youmindTimer = setTimeout(processAllElements, 300); }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        const originalPushState = history.pushState;
+        history.pushState = function() { originalPushState.apply(this, arguments); setTimeout(processAllElements, 500); };
+        window.addEventListener('popstate', () => { setTimeout(processAllElements, 500); });
+        window.addEventListener('resize', () => { if(isFilterInitialized) renderFilterBar(); }); // Resize listener
+        processAllElements();
+    }
+
+    console.log('YouMind Plugin: Initializing...');
+    observePageChanges();
+})();</code>
